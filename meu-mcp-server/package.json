@@ -12,6 +12,7 @@
     "build": "tsc -p tsconfig.build.json",
     "verify": "npm run lint && npm run typecheck && npm run build && npm test",
     "assistente": "node --env-file-if-exists=.env assistente/cli.mjs",
+    "web": "node --env-file-if-exists=.env assistente/servidor.mjs",
     "evals": "node --env-file-if-exists=.env assistente/evals/runner.mjs"
   },
   "engines": {

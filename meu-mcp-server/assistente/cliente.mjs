@@ -19,6 +19,7 @@ import { validarPlano } from "./validar-plano.mjs";
  * @typedef {import("@google/genai").Content} Content
  * @typedef {import("@google/genai").FunctionCall} FunctionCall
  * @typedef {import("@google/genai").GenerateContentResponse} RespostaGemini
+ * @typedef {{ tipo: "volta", volta: number } | { tipo: "ferramenta", nome: string, args: Record<string, unknown>, ok: boolean, resumo: string }} EventoConversa
  */
 
 export const MODELO_PADRAO = "gemini-3.5-flash-lite";
@@ -146,16 +147,19 @@ function textoDe(resposta) {
 /**
  * Conversa com streaming e tool calling. `onTexto` recebe cada pedaço de texto assim que chega.
  * @param {string} pergunta
- * @param {{ client?: GoogleGenAI, onTexto?: (texto: string) => void, arquivo?: string }} [opcoes]
+ * `aoEvento` observa o que acontece por dentro (início de cada volta, cada ferramenta executada)
+ * para a interface mostrar o rastro. Não altera o resultado.
+ * @param {{ client?: GoogleGenAI, onTexto?: (texto: string) => void, aoEvento?: (evento: EventoConversa) => void, arquivo?: string }} [opcoes]
  * @returns {Promise<{ ok: true, texto: string, voltas: number, ferramentasUsadas: string[] } | { ok: false, motivo: string }>}
  */
-export async function conversar(pergunta, { client = criarCliente(), onTexto = () => {}, arquivo } = {}) {
+export async function conversar(pergunta, { client = criarCliente(), onTexto = () => {}, aoEvento = () => {}, arquivo } = {}) {
   /** @type {Content[]} */
   const conteudo = [{ role: "user", parts: [{ text: pergunta }] }];
   /** @type {string[]} */
   const ferramentasUsadas = [];
 
   for (let volta = 1; volta <= MAX_VOLTAS; volta++) {
+    aoEvento({ tipo: "volta", volta });
     const stream = await client.models.generateContentStream({
       model: modelo(),
       contents: conteudo,
@@ -196,7 +200,18 @@ export async function conversar(pergunta, { client = criarCliente(), onTexto = (
     const resultados = [];
     for (const chamada of chamadas) {
       ferramentasUsadas.push(chamada.name ?? "(sem nome)");
-      resultados.push(executarFerramenta(chamada, arquivo));
+      const resultado = executarFerramenta(chamada, arquivo);
+      resultados.push(resultado);
+      const resposta = /** @type {Record<string, unknown>} */ (resultado.functionResponse?.response ?? {});
+      const falhou = typeof resposta.error === "string";
+      const saida = String(falhou ? resposta.error : (resposta.output ?? ""));
+      aoEvento({
+        tipo: "ferramenta",
+        nome: chamada.name ?? "(sem nome)",
+        args: chamada.args ?? {},
+        ok: !falhou,
+        resumo: falhou ? saida : `${saida.split("\n").filter((l) => /^\d+\. /.test(l)).length} tarefa(s) devolvida(s)`,
+      });
     }
     conteudo.push({ role: "user", parts: resultados });
   }
@@ -210,13 +225,14 @@ const SCHEMA_PLANO = JSON.parse(readFileSync(new URL("./schema-plano.json", impo
  * Structured output + loop determinístico. O modelo NÃO decide se o plano vale:
  * validarPlano() decide, em código, contra a lista real de tarefas.
  * @param {string} pedido
- * @param {{ client?: GoogleGenAI, arquivo?: string, maxTentativas?: number }} [opcoes]
+ * @param {{ client?: GoogleGenAI, arquivo?: string, maxTentativas?: number, aoTentativa?: Parameters<typeof rodarLoop>[0]["aoTentativa"] }} [opcoes]
  */
-export async function planejar(pedido, { client = criarCliente(), arquivo = ARQUIVO_TAREFAS, maxTentativas } = {}) {
+export async function planejar(pedido, { client = criarCliente(), arquivo = ARQUIVO_TAREFAS, maxTentativas, aoTentativa } = {}) {
   const pendentes = formatarTarefas(buscarTarefas({ apenas_pendentes: true }, arquivo));
 
   return rodarLoop({
     maxTentativas,
+    aoTentativa,
     validar: (plano) => validarPlano(plano, arquivo),
     chamarModelo: async ({ ultimoMotivo }) => {
       const correcao = ultimoMotivo ? `\n\nSua resposta anterior foi recusada pelo sistema: ${ultimoMotivo}. Corrija.` : "";

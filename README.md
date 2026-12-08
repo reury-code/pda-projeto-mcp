@@ -49,6 +49,7 @@ Rodar (precisa de Node 22+ e de uma chave de https://aistudio.google.com/apikey;
 ```
 cd meu-mcp-server
 cp .env.example .env        # preencha GEMINI_API_KEY; o .env nunca vai pro git
+npm run web                 # interface no navegador: http://localhost:3210
 npm run assistente -- checar-chave
 npm run assistente -- conversar "o que ainda falta fazer?"
 npm run assistente -- planejar "por onde eu começo hoje?"
@@ -56,6 +57,18 @@ npm run evals               # 5 casos em lote, ver RELATORIO-EVALS.md
 ```
 
 `npm test` não chama a API (cliente simulado): roda no CI sem chave e sem custo.
+
+### Interface web (Bancada)
+
+`npm run web` abre uma tela local para testar tudo sem decorar comando: [assistente/servidor.mjs](meu-mcp-server/assistente/servidor.mjs) (servidor, sem framework) + [assistente/web/](meu-mcp-server/assistente/web/) (HTML/CSS/JS puro). Ela tem:
+
+- **Conversar**: o texto chega aos poucos (streaming) e o painel *Rastro* mostra cada chamada ao modelo e cada ferramenta executada (tool calling).
+- **Planejar**: o plano em JSON (structured output) e, no rastro, cada tentativa do loop com ACEITO/RECUSADO e o motivo dado pelo validador em código.
+- **Evals**: roda os 5 casos um a um ou todos, com PASSOU/FALHOU e o detalhe.
+- **Como rodar**: o passo a passo e o que esperar de cada teste.
+- À esquerda, a lista de tarefas (só leitura) e um aviso de que ela continua idêntica depois de cada teste, inclusive o pedido hostil de apagar tudo.
+
+É uma ferramenta local, não um serviço público: escuta só em `127.0.0.1`, confere `Host` e `Origin`, limita o tamanho das mensagens, atende uma chamada paga por vez e nunca manda a chave ao navegador. Sem chave, a tela abre e as chamadas respondem 503 com a instrução.
 
 ### Para quem não programa
 
