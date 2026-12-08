@@ -1,0 +1,2 @@
+execucao_id,ferramenta,modelo,tokens_entrada,tokens_saida,preco_entrada_usd_por_mtok,preco_saida_usd_por_mtok,custo_execucao_usd,execucoes_estimadas_por_mes,custo_mensal_estimado_usd,cotacao_dolar_usada,custo_mensal_estimado_brl,preco_sugerido_ao_cliente_brl_mes,margem_brl_mes
+sua-automacao-01,n8n + Claude Haiku 4.5,claude-haiku-4-5-20251001,PREENCHER_COM_O_RETORNO_DO_WORKFLOW,PREENCHER_COM_O_RETORNO_DO_WORKFLOW,1,5,PREENCHER,300,PREENCHER,PREENCHER,PREENCHER,,
