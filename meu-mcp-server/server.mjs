@@ -14,7 +14,7 @@ server.registerTool(
     description:
       "Busca tarefas na lista do projeto pda-projeto-ia (somente leitura). " +
       "Use quando a pessoa perguntar o que falta fazer, o que já foi concluído ou " +
-      "procurar uma tarefa pelo título. Devolve no máximo 20 tarefas.",
+      "procurar uma tarefa pelo título. Devolve no máximo 20 tarefas, com id, título, feita e prioridade.",
     inputSchema: z.strictObject({
       texto: z
         .string()
@@ -25,6 +25,10 @@ server.registerTool(
         .boolean()
         .optional()
         .describe("true para devolver só as tarefas ainda não concluídas."),
+      prioridade: z
+        .enum(["alta", "baixa"])
+        .optional()
+        .describe("Devolve só as tarefas com esta prioridade. Tarefas sem o campo contam como baixa."),
     }),
   },
   async (entrada) => {
