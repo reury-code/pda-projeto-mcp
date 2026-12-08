@@ -8,8 +8,8 @@
 
 ## Tool 1: `buscar_tarefas`
 
-- **Recebe:** `texto` (string opcional, até 100 caracteres, trecho a procurar no título) e `apenas_pendentes` (booleano, padrão `false`).
-- **Devolve (só os campos que a tarefa precisa):** `id`, `titulo` e `feita` de, no máximo, 20 tarefas.
+- **Recebe:** `texto` (string opcional, até 100 caracteres, trecho a procurar no título) e `apenas_pendentes` (booleano, padrão `false`), e `prioridade` (`"alta"` ou `"baixa"`, opcional, filtra por prioridade).
+- **Devolve (só os campos que a tarefa precisa):** `id`, `titulo`, `feita` e `prioridade` de, no máximo, 20 tarefas. A prioridade só sai como `alta` ou `baixa`; qualquer outro valor no arquivo vira `baixa`.
 - **Precisa poder:**
   1. Ler um arquivo JSON fixo.
 - **Não pode, mesmo que fosse prático:**
