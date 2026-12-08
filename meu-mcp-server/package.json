@@ -10,12 +10,15 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "verify": "npm run lint && npm run typecheck && npm run build && npm test"
+    "verify": "npm run lint && npm run typecheck && npm run build && npm test",
+    "assistente": "node --env-file-if-exists=.env assistente/cli.mjs",
+    "evals": "node --env-file-if-exists=.env assistente/evals/runner.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@modelcontextprotocol/server": "^2.1.0",
     "zod": "^4.2.0"
   },

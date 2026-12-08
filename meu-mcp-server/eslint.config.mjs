@@ -19,4 +19,10 @@ export default [
       "prefer-const": "error",
     },
   },
+  {
+    // A CLI do assistente imprime no terminal de propósito; a regra acima existe por causa
+    // do stdout do server MCP, que não é este caso.
+    files: ["assistente/**/*.mjs"],
+    rules: { "no-console": "off" },
+  },
 ];

@@ -5,3 +5,9 @@ dist/
 # copias geradas por `node .agents/sync.mjs` (a fonte é .agents/)
 .claude/skills/
 .claude/agents/
+
+# segredos locais: nunca no git
+.env
+.env.*
+!.env.example
+meu-mcp-server/.env

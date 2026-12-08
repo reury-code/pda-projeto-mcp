@@ -10,6 +10,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["*.mjs", "tests/**/*.mjs"],
+  "include": ["*.mjs", "tests/**/*.mjs", "assistente/**/*.mjs"],
   "exclude": ["node_modules", "dist"]
 }
