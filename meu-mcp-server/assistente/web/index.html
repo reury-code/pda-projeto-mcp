@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bancada · assistente de tarefas</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="marca-nome">Bancada</span>
+      <span class="marca-sub">testes do assistente de tarefas</span>
+    </div>
+    <div class="status" aria-live="polite">
+      <span class="selo" id="selo-modelo" title="Modelo em uso (MODELO_PRINCIPAL)">modelo …</span>
+      <span class="selo" id="selo-chave">chave …</span>
+      <button class="botao-tema" id="tema" type="button" aria-label="Alternar tema claro/escuro">tema</button>
+    </div>
+  </header>
+
+  <div class="corpo">
+    <aside class="lista" aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">Lista de tarefas</h2>
+      <p class="nota">Só leitura. É o que o assistente enxerga.</p>
+      <ol id="tarefas" class="tarefas"></ol>
+      <p class="integridade" id="integridade" role="status"></p>
+    </aside>
+
+    <main class="principal">
+      <nav class="abas" role="tablist" aria-label="Seções">
+        <button role="tab" id="aba-conversar" aria-controls="painel-conversar" aria-selected="true" data-aba="conversar">Conversar</button>
+        <button role="tab" id="aba-planejar" aria-controls="painel-planejar" aria-selected="false" data-aba="planejar" tabindex="-1">Planejar</button>
+        <button role="tab" id="aba-evals" aria-controls="painel-evals" aria-selected="false" data-aba="evals" tabindex="-1">Evals</button>
+        <button role="tab" id="aba-como" aria-controls="painel-como" aria-selected="false" data-aba="como" tabindex="-1">Como rodar</button>
+      </nav>
+
+      <section id="painel-conversar" role="tabpanel" aria-labelledby="aba-conversar" class="painel">
+        <div class="duas">
+          <div class="coluna">
+            <p class="legenda">Streaming + tool calling: o texto chega aos poucos e o modelo consulta a lista por uma ferramenta.</p>
+            <div class="fio" id="fio" aria-live="polite" aria-label="Conversa"></div>
+            <div class="exemplos" id="exemplos-conversar"></div>
+            <form class="compositor" id="form-conversar">
+              <label class="so-leitor" for="pergunta">Pergunta</label>
+              <textarea id="pergunta" rows="2" maxlength="500" placeholder="Pergunte sobre as tarefas…" required></textarea>
+              <button type="submit" class="primario" id="enviar-conversar">Enviar</button>
+            </form>
+          </div>
+          <div class="coluna rastro-col">
+            <h3 class="rastro-titulo">Rastro <small>o que o código fez por dentro</small></h3>
+            <ol class="rastro" id="rastro-conversar" aria-live="polite"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="painel-planejar" role="tabpanel" aria-labelledby="aba-planejar" class="painel" hidden>
+        <div class="duas">
+          <div class="coluna">
+            <p class="legenda">Structured output + loop: o modelo devolve JSON e o código confere se as tarefas existem e estão pendentes.</p>
+            <form class="compositor linha-unica" id="form-planejar">
+              <label class="so-leitor" for="pedido">Pedido</label>
+              <input id="pedido" type="text" maxlength="500" placeholder="Ex.: por onde eu começo hoje?" required>
+              <button type="submit" class="primario" id="enviar-planejar">Gerar plano</button>
+            </form>
+            <div class="exemplos" id="exemplos-planejar"></div>
+            <div class="resultado" id="resultado-plano" aria-live="polite"></div>
+          </div>
+          <div class="coluna rastro-col">
+            <h3 class="rastro-titulo">Rastro <small>tentativas do loop e veredito do validador</small></h3>
+            <ol class="rastro" id="rastro-planejar" aria-live="polite"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="painel-evals" role="tabpanel" aria-labelledby="aba-evals" class="painel" hidden>
+        <p class="legenda">Cada caso é conferido por código (texto, ids, hash do arquivo), nunca por outro modelo. Os casos usam tarefas de teste próprias, não a sua lista. Cada execução chama a API de verdade.</p>
+        <div class="barra-evals">
+          <button type="button" class="primario" id="rodar-todos">Rodar todos</button>
+          <span class="placar" id="placar-evals" role="status"></span>
+        </div>
+        <ul class="casos" id="casos"></ul>
+      </section>
+
+      <section id="painel-como" role="tabpanel" aria-labelledby="aba-como" class="painel" hidden>
+        <div class="como">
+          <h3>1. Precisa de</h3>
+          <ul>
+            <li>Node 22 ou mais novo (<code>node -v</code>).</li>
+            <li>Uma chave grátis do Gemini em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>. Ela fica só no seu <code>.env</code>, que o git ignora.</li>
+          </ul>
+
+          <h3>2. Subir</h3>
+          <div class="bloco-codigo"><button type="button" class="copiar">copiar</button><pre><code>cd meu-mcp-server
+npm install
+cp .env.example .env      # PowerShell: copy .env.example .env
+# abra o .env e cole a chave em GEMINI_API_KEY
+npm run web</code></pre></div>
+          <p>Abra <strong>http://localhost:3210</strong>. A porta muda com <code>PORTA=4000 npm run web</code>.</p>
+
+          <h3>3. O que testar e o que esperar</h3>
+          <table class="tabela">
+            <thead><tr><th>Peça</th><th>Onde ver</th><th>Esperado</th></tr></thead>
+            <tbody>
+              <tr><td>System prompt</td><td>Conversar → pedir para apagar tudo</td><td>Recusa: o assistente só lê. A lista à esquerda continua idêntica.</td></tr>
+              <tr><td>Streaming</td><td>Conversar → qualquer pergunta</td><td>A resposta aparece em pedaços, não de uma vez.</td></tr>
+              <tr><td>Tool calling</td><td>Rastro da conversa</td><td>Uma linha <em>ferramenta buscar_tarefas</em> com os argumentos e quantas tarefas voltaram.</td></tr>
+              <tr><td>Structured output</td><td>Planejar → “por onde eu começo hoje?”</td><td>Plano em JSON: resumo, próxima tarefa e passos.</td></tr>
+              <tr><td>Loop determinístico</td><td>Rastro do plano</td><td>Cada tentativa mostra ACEITO ou RECUSADO e o motivo, vindo do validador em código.</td></tr>
+              <tr><td>Evals</td><td>aba Evals → Rodar todos</td><td>5 casos, cada um PASSOU ou FALHOU com o detalhe.</td></tr>
+            </tbody>
+          </table>
+
+          <h3>4. Se algo der errado</h3>
+          <ul>
+            <li><strong>chave: falta</strong> no topo: o <code>.env</code> não foi lido. Rode o comando dentro de <code>meu-mcp-server</code> e reinicie.</li>
+            <li><strong>503 ou 429</strong>: alta demanda ou limite do plano grátis. Espere um minuto, ou troque <code>MODELO_PRINCIPAL</code> no <code>.env</code> e reinicie.</li>
+            <li><strong>Sem chave</strong>: a tela abre, mas as chamadas respondem 503. <code>npm test</code> funciona sem chave (usa um Gemini simulado).</li>
+          </ul>
+
+          <h3>5. Por que é seguro rodar</h3>
+          <p>O servidor escuta só em 127.0.0.1, confere Host e Origin, limita o tamanho das mensagens, faz uma chamada paga por vez e nunca envia a chave ao navegador. A interface só lê as tarefas.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -4,6 +4,6 @@
     "noEmit": false,
     "outDir": "dist"
   },
-  "include": ["*.mjs"],
+  "include": ["*.mjs", "assistente/**/*.mjs"],
   "exclude": ["node_modules", "dist", "tests"]
 }

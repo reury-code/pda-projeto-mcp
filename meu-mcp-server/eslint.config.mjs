@@ -19,4 +19,21 @@ export default [
       "prefer-const": "error",
     },
   },
+  {
+    // A CLI do assistente imprime no terminal de propósito; a regra acima existe por causa
+    // do stdout do server MCP, que não é este caso.
+    files: ["assistente/**/*.mjs"],
+    rules: { "no-console": "off" },
+  },
+  {
+    // Código que roda no navegador (interface web do assistente): globais de browser, não de Node.
+    files: ["assistente/web/**/*.js"],
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.browser },
+    rules: {
+      "no-console": ["error", { allow: ["error"] }],
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+      eqeqeq: "error",
+      "prefer-const": "error",
+    },
+  },
 ];

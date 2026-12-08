@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "resumo": {
+      "type": "string",
+      "description": "Uma ou duas frases dizendo por que esta é a ordem sugerida."
+    },
+    "proxima_tarefa_id": {
+      "type": "integer",
+      "description": "id da tarefa que a pessoa deve fazer primeiro. Precisa ser uma tarefa pendente da lista."
+    },
+    "passos": {
+      "type": "array",
+      "description": "De 1 a 5 passos, em ordem, cada um sobre uma tarefa pendente diferente.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tarefa_id": { "type": "integer" },
+          "acao": { "type": "string", "description": "O que fazer, em uma frase curta." }
+        },
+        "required": ["tarefa_id", "acao"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["resumo", "proxima_tarefa_id", "passos"],
+  "additionalProperties": false
+}
