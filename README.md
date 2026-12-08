@@ -27,6 +27,10 @@ O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) roda em todo pus
 
 Além deles, o CI roda `npm audit` (vulnerabilidade conhecida) e `dependency-review-action` (dependências novas do PR).
 
+## Revisão com subagente
+
+O agente [revisor](.agents/agents/revisor.md) (somente leitura: `disallowedTools: Write, Edit`) revisa PRs com a skill [revisao-mcp-somente-leitura](.agents/skills/revisao-mcp-somente-leitura/SKILL.md), que cobre o que o CI não pega. Ele vem depois dos sensores, não no lugar deles. A fonte fica em `.agents/`; o Claude Code lê de `.claude/`, então rode `node .agents/sync.mjs` depois de clonar ou editar. Uso: `@agent-revisor revise a PR #N`.
+
 ## Conectar ao Claude Code
 
 Conectar ao Claude Code (o `.mcp.json` da raiz já registra o server no escopo `project`; na primeira vez o Claude Code pede aprovação):

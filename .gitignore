@@ -1,3 +1,7 @@
 segredo.txt
 node_modules/
 dist/
+
+# copias geradas por `node .agents/sync.mjs` (a fonte é .agents/)
+.claude/skills/
+.claude/agents/
