@@ -21,7 +21,7 @@ import { validarPlano } from "./validar-plano.mjs";
  * @typedef {import("@google/genai").GenerateContentResponse} RespostaGemini
  */
 
-export const MODELO_PADRAO = "gemini-3.8-flash";
+export const MODELO_PADRAO = "gemini-3.5-flash-lite";
 export const MAX_VOLTAS = 5; // teto de idas e vindas modelo <-> ferramenta numa conversa
 
 /** O modelo vem do ambiente (MODELO_PRINCIPAL); nunca um nome colado de memória no código. */
@@ -39,7 +39,11 @@ export function criarCliente() {
     apiKey: chaveDaApi(),
     // 503 ("alta demanda") e 429 (limite do plano gratuito) são passageiros: o SDK tenta de novo
     // com espera crescente antes de desistir (a 1ª espera é de 2s).
-    httpOptions: { retryOptions: { attempts: 4, initialDelay: 2, maxDelay: 20, httpStatusCodes: [408, 429, 500, 502, 503, 504] } },
+    // timeout: sem ele, uma requisição que o servidor deixa aberta trava a CLI para sempre.
+    httpOptions: {
+      timeout: 60_000,
+      retryOptions: { attempts: 4, initialDelay: 2, maxDelay: 20, httpStatusCodes: [408, 429, 500, 502, 503, 504] },
+    },
   });
 }
 
