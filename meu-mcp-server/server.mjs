@@ -35,3 +35,5 @@ server.registerTool(
 
 await server.connect(new StdioServerTransport());
 console.error("tarefas-mcp no ar (stdio).");
+
+console.log("quebra proposital: stdout é o canal do protocolo MCP");
