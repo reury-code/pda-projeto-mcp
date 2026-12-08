@@ -1,0 +1,123 @@
+# Copie este arquivo para `.github/workflows/ci.yml` na RAIZ do seu repositório
+# (crie as pastas .github/workflows/ se não existirem).
+#
+# Contrato que este workflow espera do seu package.json (ajuste os nomes dos
+# scripts, não a estrutura dos jobs):
+#   "lint":      roda o linter e retorna código de saída != 0 se achar problema
+#   "typecheck": roda `tsc --noEmit` (ou equivalente) e falha se houver erro de tipo
+#   "build":     gera o artefato de build e falha se não compilar/empacotar
+#   "test":      roda a suíte de testes e falha se algum teste cair
+#
+# Se seu projeto é majoritariamente automação (pouco ou nenhum TypeScript/JS),
+# veja `GUIA-DO-ALUNO.md`, seção "CI para projeto de automação" — o contrato
+# dos 4 nomes de script continua valendo, só muda o que cada um faz por dentro.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Permissão mínima. O agente (e você) só ganham mais que isso se um job pedir
+# explicitamente — ver GUIA-DO-ALUNO.md, seção de troubleshooting, "erro de
+# permissão".
+permissions:
+  contents: read
+
+# O package.json deste repo fica em meu-mcp-server/ (não na raiz): todos os
+# `run:` rodam lá dentro e o cache do npm aponta para o lockfile certo.
+defaults:
+  run:
+    working-directory: meu-mcp-server
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: meu-mcp-server/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: meu-mcp-server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    # Só builda se passou lint e type check — não gasta minuto de runner
+    # buildando código que já sabemos que tem problema.
+    needs: [lint, typecheck]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: meu-mcp-server/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: meu-mcp-server/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  dependency-audit:
+    name: "Dependency check: vulnerabilidade conhecida (npm audit)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: meu-mcp-server/package-lock.json
+      - run: npm ci
+      # --audit-level=high: falha o job se existir vulnerabilidade "high" ou
+      # "critical" numa dependência instalada. moderate/low ficam no relatório
+      # mas não bloqueiam — ajuste se sua régua for mais rígida.
+      - run: npm audit --audit-level=high
+
+  # Só roda em Pull Request (compara o que o PR está ADICIONANDO de dependência
+  # contra o que já existe na base). Exige "Dependency graph" habilitado no
+  # repositório (Settings → Security → veja branch-protection-guia.md) e, em
+  # repositório PRIVADO, exige GitHub Advanced Security — não roda de graça
+  # em repo privado. Ver branch-protection-guia.md, seção 4.
+  dependency-review:
+    name: "Dependency check: revisão do PR (dependency-review-action)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
