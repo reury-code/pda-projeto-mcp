@@ -5,14 +5,24 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // Caminho fixo. A tool não aceita caminho vindo do modelo.
+/**
+ * @typedef {{ id: number, titulo: string, feita: boolean }} Tarefa
+ */
+
 export const ARQUIVO_TAREFAS = fileURLToPath(new URL("./dados/tarefas.json", import.meta.url));
 
 export const LIMITE_RESULTADOS = 20;
 
+/** @returns {Tarefa[]} */
 export function lerTarefas(arquivo = ARQUIVO_TAREFAS) {
   return JSON.parse(readFileSync(arquivo, "utf-8"));
 }
 
+/**
+ * @param {{ texto?: string, apenas_pendentes?: boolean }} [filtros]
+ * @param {string} [arquivo]
+ * @returns {Tarefa[]}
+ */
 export function buscarTarefas({ texto = "", apenas_pendentes = false } = {}, arquivo = ARQUIVO_TAREFAS) {
   const termo = texto.toLowerCase();
   return lerTarefas(arquivo)
@@ -27,6 +37,7 @@ export const LIMITE_TITULO = 80;
 // Mitigação (v2): título é texto de terceiro. Tira quebras de linha e caracteres de
 // controle (para não forjar linhas "de sistema"), corta em LIMITE_TITULO e tira
 // os sinais < > (para não fechar o bloco <tarefas> de fora).
+/** @param {unknown} titulo */
 export function sanitizarTitulo(titulo) {
   return String(titulo)
     .replace(/[\p{Cc}\p{Cf}]+/gu, " ")
@@ -36,6 +47,7 @@ export function sanitizarTitulo(titulo) {
     .slice(0, LIMITE_TITULO);
 }
 
+/** @param {Tarefa[]} tarefas */
 export function formatarTarefas(tarefas) {
   if (tarefas.length === 0) return "Nenhuma tarefa encontrada.";
   const linhas = tarefas.map((t) => `${t.id}. [${t.feita ? "x" : " "}] ${sanitizarTitulo(t.titulo)}`);

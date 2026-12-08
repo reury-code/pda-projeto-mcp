@@ -13,6 +13,22 @@ npm install
 npm test
 ```
 
+## Verificadores (CI)
+
+O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) roda em todo push/PR para `main` e a `main` só aceita merge com os checks verdes. Os mesmos sensores rodam local:
+
+| Script | O que faz |
+|---|---|
+| `npm run lint` | ESLint (inclui `no-console`: o stdout é o canal do protocolo MCP) |
+| `npm run typecheck` | `tsc --noEmit` em modo `strict` sobre o JS (JSDoc) |
+| `npm run build` | `tsc -p tsconfig.build.json`: compila para `dist/` e falha se não compilar |
+| `npm test` | `node --test` |
+| `npm run verify` | os 4 em sequência |
+
+Além deles, o CI roda `npm audit` (vulnerabilidade conhecida) e `dependency-review-action` (dependências novas do PR).
+
+## Conectar ao Claude Code
+
 Conectar ao Claude Code (o `.mcp.json` da raiz já registra o server no escopo `project`; na primeira vez o Claude Code pede aprovação):
 
 ```
