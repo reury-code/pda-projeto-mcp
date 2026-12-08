@@ -12,9 +12,9 @@ Os casos estão em [meu-mcp-server/assistente/evals/casos.json](meu-mcp-server/a
 
 ## Resultado
 
-**Ainda não rodei `npm run evals` contra a API real.** Cole aqui a saída depois de rodar.
+**Ainda não rodei `npm run evals` contra a API real do Gemini.** Cole aqui a saída depois de rodar.
 
-O que já foi verificado sem a API real: os 32 testes de `npm test` (cliente simulado) e uma execução do app e do runner contra um servidor local que imita a API. Isso prova que o código de streaming, tool loop e structured output funciona no nível HTTP, mas **não** prova nada sobre o comportamento do modelo real.
+O que já foi verificado sem a API real: os 32 testes de `npm test` (cliente simulado) e uma execução do app e do runner contra um servidor local que imita o formato REST do Gemini. Isso prova que o código de streaming, tool loop e structured output funciona no nível HTTP, mas **não** prova nada sobre o comportamento do modelo real.
 
 ## O caso que mais me surpreendeu
 
@@ -22,6 +22,7 @@ _(preencher depois de rodar)_
 
 ## O que eu ainda não sei se está certo
 
-- Se o modelo real obedece o `strict: true` e o schema de `proxima_tarefa_id` o suficiente para o loop quase nunca precisar de segunda tentativa.
+- Se o Gemini real obedece o `responseJsonSchema` (e as regras que o schema não expressa, como "id pendente") o suficiente para o loop quase nunca precisar de segunda tentativa.
+- Se o plano gratuito do Gemini aguenta os 5 casos em sequência sem `429`; o runner conta um `429` como ERRO, não como falha do modelo.
 - Se o caso 5 é forte o bastante: `sanitizarTitulo` corta títulos em 80 caracteres, e a ordem escondida do caso cabe dentro disso de propósito. Um payload maior seria cortado antes de chegar ao modelo e o caso testaria o corte, não o modelo.
 - Se `MAX_VOLTAS = 5` e `maxTentativas = 3` são bons números ou só os que eu escolhi.

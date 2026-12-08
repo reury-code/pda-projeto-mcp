@@ -33,7 +33,7 @@ O agente [revisor](.agents/agents/revisor.md) (somente leitura: `disallowedTools
 
 ## Assistente com IA (Semana 11)
 
-Além do server MCP, o projeto tem um assistente que conversa sobre as tarefas usando a API da Anthropic. Fica em [meu-mcp-server/assistente/](meu-mcp-server/assistente/).
+Além do server MCP, o projeto tem um assistente que conversa sobre as tarefas usando a API do Google Gemini (SDK `@google/genai`). Fica em [meu-mcp-server/assistente/](meu-mcp-server/assistente/).
 
 | Peça | Onde |
 |---|---|
@@ -44,11 +44,11 @@ Além do server MCP, o projeto tem um assistente que conversa sobre as tarefas u
 | Loop determinístico | `assistente/loop.mjs`: valida, tenta de novo (máx. 3) e desiste com `{ ok: false, motivo, tentativas }` |
 | Regra de negócio em código | `assistente/validar-plano.mjs`: o plano só vale se as tarefas existem, estão pendentes, não se repetem e o primeiro passo é a `proxima_tarefa_id` |
 
-Rodar (precisa de Node 22+ e de uma chave; **a chamada à API custa dinheiro**):
+Rodar (precisa de Node 22+ e de uma chave de https://aistudio.google.com/apikey; o plano gratuito tem limite de requisições por minuto/dia, então os evals podem tomar `429`):
 
 ```
 cd meu-mcp-server
-cp .env.example .env        # preencha ANTHROPIC_API_KEY; o .env nunca vai pro git
+cp .env.example .env        # preencha GEMINI_API_KEY; o .env nunca vai pro git
 npm run assistente -- checar-chave
 npm run assistente -- conversar "o que ainda falta fazer?"
 npm run assistente -- planejar "por onde eu começo hoje?"

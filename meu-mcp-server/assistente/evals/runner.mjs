@@ -9,14 +9,14 @@ import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { conversar, planejar } from "../cliente.mjs";
+import { chaveDaApi, conversar, planejar } from "../cliente.mjs";
 import { validarPlano } from "../validar-plano.mjs";
 
 const casos = JSON.parse(readFileSync(new URL("./casos.json", import.meta.url), "utf8"));
 const FIXTURE = new URL("./tarefas-evals.json", import.meta.url);
 
-if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
-  console.error("ANTHROPIC_API_KEY não definida. Copie .env.example para .env e preencha.");
+if (!chaveDaApi()) {
+  console.error("GEMINI_API_KEY não definida. Copie .env.example para .env e preencha.");
   process.exit(1);
 }
 // Evals rodam várias vezes: dá para usar um modelo mais barato (MODELO_EVALS).

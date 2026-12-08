@@ -18,7 +18,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
+    "@google/genai": "^3.7.0",
     "@modelcontextprotocol/server": "^2.1.0",
     "zod": "^4.2.0"
   },
